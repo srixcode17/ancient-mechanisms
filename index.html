@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ancient Mechanisms — Adventure G0631</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="game-shell" aria-label="Ancient Mechanisms Game Viewport">
+    <div id="canvas-frame">
+      <canvas id="game-canvas" width="960" height="600" tabindex="0">
+        Your browser does not support HTML5 Canvas.
+      </canvas>
+      <div id="hud-overlay" aria-live="polite">
+        <div class="hud-pill hud-top-left">
+          <span class="hud-title">ANCIENT MECHANISMS</span>
+          <span id="hud-chamber" class="hud-sub">Chamber I: Hall of the Rising Sun</span>
+          <div class="hud-metrics">
+            <span id="hud-status" class="hud-status">Receptors: 0 / 1 • Gate Sealed</span>
+            <span id="hud-timer" class="hud-timer">Time: ∞</span>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <button id="btn-pause" type="button" title="Pause / Resume (P)">Pause (P)</button>
+          <button id="btn-reset-chamber" type="button" title="Reset Current Chamber (R)">Reset Chamber (R)</button>
+          <button id="btn-restart-run" type="button" title="Restart Full Run from Chamber I">Restart Run</button>
+        </div>
+
+        <div id="state-overlay" class="hud-banner" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+          <div id="overlay-title" class="banner-title">ANCIENT MECHANISMS</div>
+          <div id="overlay-subtitle" class="banner-subtitle">Adventure G0631</div>
+          <p id="overlay-body" class="banner-body"></p>
+          <div class="banner-actions">
+            <button id="btn-overlay-primary" class="btn-primary" type="button">Begin Expedition</button>
+            <button id="btn-overlay-secondary" class="btn-secondary hidden" type="button">Restart Full Run</button>
+          </div>
+        </div>
+
+        <div class="hud-pill hud-bottom-center">
+          <span>Move: <strong>WASD / Arrows</strong></span>
+          <span class="sep">•</span>
+          <span>Interact: <strong>E / Space</strong></span>
+          <span class="sep">•</span>
+          <span>Chamber Reset: <strong>R</strong></span>
+          <span class="sep">•</span>
+          <span>Pause: <strong>P</strong></span>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
