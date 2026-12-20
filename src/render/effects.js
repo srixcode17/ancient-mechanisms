@@ -3,7 +3,10 @@
  * - Trauma-based 100ms camera shake (decays in real time, visual-only)
  * - Short hit-stop timer (never freezes UI or input)
  * - Gold / crimson flash feedback
+ * - Pre-allocated object-pooled particles (zero per-frame allocations)
  */
+
+const MAX_PARTICLES = 64;
 
 export class EffectsManager {
   constructor() {
@@ -17,6 +20,19 @@ export class EffectsManager {
 
     this.flashAlpha = 0;
     this.flashColor = '#ffd670';
+
+    // Pre-allocated particle pool
+    this.particles = Array.from({ length: MAX_PARTICLES }, () => ({
+      active: false,
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      life: 0,
+      maxLife: 0.4,
+      size: 2,
+      color: '#ffd670',
+    }));
   }
 
   triggerShake(strength = 6, duration = 0.1) {
@@ -35,6 +51,30 @@ export class EffectsManager {
     this.flashAlpha = Math.max(this.flashAlpha, alpha);
   }
 
+  spawnBurst(screenX, screenY, count = 8, color = '#ffd670', speed = 55) {
+    let spawned = 0;
+    for (let i = 0; i < MAX_PARTICLES && spawned < count; i++) {
+      const p = this.particles[i];
+      if (p.active) continue;
+      const angle = (Math.PI * 2 * spawned) / count + (i % 3) * 0.25;
+      const spd = speed * (0.6 + ((i * 37) % 10) / 15);
+      p.active = true;
+      p.x = screenX;
+      p.y = screenY;
+      p.vx = Math.cos(angle) * spd;
+      p.vy = Math.sin(angle) * spd * 0.65 - 12;
+      p.life = 0;
+      p.maxLife = 0.32 + ((i * 19) % 10) * 0.025;
+      p.size = 1.8 + (i % 3) * 0.8;
+      p.color = color;
+      spawned++;
+    }
+  }
+
+  /**
+   * Advances real-time visual effects. Returns effective simulation dt
+   * (0 during active hit-stop, normal dt otherwise).
+   */
   update(dt) {
     this.shakeTime += dt * 45;
 
@@ -47,6 +87,19 @@ export class EffectsManager {
 
     if (this.flashAlpha > 0) {
       this.flashAlpha = Math.max(0, this.flashAlpha - dt * 1.6);
+    }
+
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = this.particles[i];
+      if (!p.active) continue;
+      p.life += dt;
+      if (p.life >= p.maxLife) {
+        p.active = false;
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 45 * dt; // subtle gravity settle
     }
 
     if (this.hitStopTimer > 0) {
