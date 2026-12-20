@@ -1,7 +1,7 @@
 /**
- * Entry point for Ancient Mechanisms (Adventure G0631) — Milestone 3.
- * Wires GameStateMachine (START, PLAYING, PAUSED, LEVEL_CLEAR, WIN, LOSE),
- * Level 1 & Level 2 progression, hazards, timer, HUD, and resets.
+ * Entry point for Ancient Mechanisms (Adventure G0631) — Milestone 4.
+ * Wires GameStateMachine, AudioManager, EffectsManager, InputManager,
+ * Physics, Hazards, Mechanisms, Raycaster, and TombRenderer.
  */
 
 import { GameLoop } from './core/engine.js';
@@ -12,6 +12,8 @@ import { stepPhysics } from './game/physics.js';
 import { triggerInteraction, updateMechanisms } from './game/mechanisms.js';
 import { stepHazards } from './game/hazards.js';
 import { TombRenderer } from './render/renderer.js';
+import { EffectsManager } from './render/effects.js';
+import { computeChamberOrigin, tileToScreen } from './render/iso.js';
 import { AudioManager } from './audio/audioManager.js';
 import { ScreenOverlay } from './ui/screens.js';
 
@@ -26,9 +28,14 @@ const pauseBtn = document.getElementById('btn-pause');
 
 const input = new InputManager(window);
 const renderer = new TombRenderer(canvas);
+const effects = new EffectsManager();
 const audio = new AudioManager();
 const fsm = new GameStateMachine(GAME_STATE.START);
 let world = createChamberState(0);
+
+let lastChamberText = '';
+let lastStatusText = '';
+let lastTimerText = '';
 
 function unlockAudioOnce() {
   audio.unlock();
@@ -39,10 +46,6 @@ window.addEventListener('pointerdown', unlockAudioOnce, { once: true });
 function syncMuteButton() {
   muteBtn.textContent = audio.isMuted() ? 'Audio: Muted (M)' : 'Audio: On (M)';
 }
-
-let lastChamberText = '';
-let lastStatusText = '';
-let lastTimerText = '';
 
 function loadLevel(index, nextState = GAME_STATE.PLAYING) {
   fsm.levelIndex = index;
@@ -69,6 +72,8 @@ const overlay = new ScreenOverlay({
   primaryBtn: document.getElementById('btn-overlay-primary'),
   secondaryBtn: document.getElementById('btn-overlay-secondary'),
   onPrimary() {
+    audio.unlock();
+    audio.playUiClick();
     if (fsm.is(GAME_STATE.START)) {
       fsm.setState(GAME_STATE.PLAYING);
       canvas.focus();
@@ -86,6 +91,8 @@ const overlay = new ScreenOverlay({
     syncHud();
   },
   onSecondary() {
+    audio.unlock();
+    audio.playUiClick();
     if (fsm.is(GAME_STATE.LEVEL_CLEAR)) {
       resetCurrentChamber();
     } else {
@@ -136,14 +143,20 @@ muteBtn.addEventListener('click', () => {
 });
 
 resetChamberBtn.addEventListener('click', () => {
+  audio.unlock();
+  audio.playUiClick();
   resetCurrentChamber();
 });
 
 restartRunBtn.addEventListener('click', () => {
+  audio.unlock();
+  audio.playUiClick();
   restartFullRun();
 });
 
 pauseBtn.addEventListener('click', () => {
+  audio.unlock();
+  audio.playUiClick();
   if (fsm.is(GAME_STATE.PLAYING)) {
     fsm.setState(GAME_STATE.PAUSED);
   } else if (fsm.is(GAME_STATE.PAUSED)) {
@@ -153,15 +166,90 @@ pauseBtn.addEventListener('click', () => {
   syncHud();
 });
 
+function captureFeedbackSnapshot(w) {
+  return {
+    plates: w.plates.map((p) => p.active),
+    barriers: w.barriers.map((b) => b.open),
+    receptors: w.receptors.map((r) => r.powered),
+    gateOpen: w.gate ? w.gate.open : false,
+  };
+}
+
+function emitStateFeedback(before, w, trapHit, interaction) {
+  const origin = computeChamberOrigin(w.cols, w.rows, 36);
+
+  if (interaction) {
+    const pos = tileToScreen(interaction.gx + 0.5, interaction.gy + 0.5, origin);
+    if (interaction.type === 'lever') {
+      audio.playLever();
+      effects.spawnBurst(pos.x, pos.y - 16, 6, '#4de2d1', 45);
+    } else if (interaction.type === 'mirror') {
+      audio.playMirrorRotate();
+      effects.spawnBurst(pos.x, pos.y - 14, 5, '#ffd670', 40);
+    }
+  }
+
+  for (let i = 0; i < w.plates.length; i++) {
+    if (w.plates[i].active !== before.plates[i]) {
+      audio.playPlate(w.plates[i].active);
+      const pos = tileToScreen(w.plates[i].gx + 0.5, w.plates[i].gy + 0.5, origin);
+      effects.spawnBurst(pos.x, pos.y, 6, '#4de2d1', 35);
+    }
+  }
+
+  for (let i = 0; i < w.barriers.length; i++) {
+    if (w.barriers[i].open !== before.barriers[i]) {
+      audio.playBarrier(w.barriers[i].open);
+      effects.triggerShake(4.5, 0.1);
+      if (w.barriers[i].open) {
+        effects.triggerFlash('#ffd670', 0.16);
+      }
+      const pos = tileToScreen(w.barriers[i].gx + 0.5, w.barriers[i].gy + 0.5, origin);
+      effects.spawnBurst(pos.x, pos.y - 10, 8, '#ffd670', 55);
+    }
+  }
+
+  for (let i = 0; i < w.receptors.length; i++) {
+    if (w.receptors[i].powered && !before.receptors[i]) {
+      audio.playReceptor();
+      effects.triggerFlash('#ffd670', 0.22);
+      effects.triggerShake(5, 0.1);
+      const pos = tileToScreen(w.receptors[i].gx + 0.5, w.receptors[i].gy + 0.5, origin);
+      effects.spawnBurst(pos.x, pos.y - 16, 12, '#ffd670', 65);
+    }
+  }
+
+  if (w.gate && w.gate.open && !before.gateOpen) {
+    audio.playGateOpen();
+    effects.triggerFlash('#ffd670', 0.3);
+    effects.triggerShake(7, 0.1);
+    effects.triggerHitStop(0.05);
+    const pos = tileToScreen(w.gate.gx + 0.5, w.gate.gy + 0.5, origin);
+    effects.spawnBurst(pos.x, pos.y - 14, 16, '#ffd670', 80);
+  }
+
+  if (trapHit) {
+    audio.playTrapHit();
+    effects.triggerFlash('#ff5038', 0.32);
+    effects.triggerShake(8, 0.1);
+    effects.triggerHitStop(0.06);
+    const pos = tileToScreen(w.playerSpawn.x, w.playerSpawn.y, origin);
+    effects.spawnBurst(pos.x, pos.y - 10, 10, '#ff6b4a', 60);
+  }
+}
+
 syncMuteButton();
 syncHud();
 
 export function stepSimulation(dt) {
+  const simDt = effects.update(dt);
+
   if (input.isActionJustPressed('mute')) {
     audio.unlock();
     audio.toggleMute();
     syncMuteButton();
   }
+
   if (input.isActionJustPressed('pause')) {
     if (fsm.is(GAME_STATE.PLAYING)) {
       fsm.setState(GAME_STATE.PAUSED);
@@ -176,28 +264,34 @@ export function stepSimulation(dt) {
     }
   }
 
-  if (fsm.is(GAME_STATE.PLAYING)) {
-    // Countdown only while PLAYING
+  if (fsm.is(GAME_STATE.PLAYING) && simDt > 0) {
     if (world.timeRemaining !== null) {
-      world.timeRemaining = Math.max(0, world.timeRemaining - dt);
+      world.timeRemaining = Math.max(0, world.timeRemaining - simDt);
     }
 
+    const before = captureFeedbackSnapshot(world);
+    let interaction = null;
     if (input.isActionJustPressed('interact')) {
-      triggerInteraction(world);
+      interaction = triggerInteraction(world);
     }
 
     const moveDir = input.getLogicalMoveVector();
-    stepPhysics(world, moveDir, dt);
-    stepHazards(world, dt);
+    stepPhysics(world, moveDir, simDt);
+    const trapHit = stepHazards(world, simDt);
     updateMechanisms(world);
+
+    emitStateFeedback(before, world, trapHit, interaction);
 
     if (world.timeRemaining !== null && world.timeRemaining <= 0) {
       fsm.setState(GAME_STATE.LOSE);
+      audio.playLose();
     } else if (world.chamberCleared) {
       if (fsm.levelIndex < LEVELS.length - 1) {
         fsm.setState(GAME_STATE.LEVEL_CLEAR);
+        audio.playLevelClear();
       } else {
         fsm.setState(GAME_STATE.WIN);
+        audio.playWin();
       }
     }
   }
@@ -209,7 +303,7 @@ export function stepSimulation(dt) {
 const loop = new GameLoop({
   onUpdate: stepSimulation,
   onRender(dt) {
-    renderer.render(world, dt);
+    renderer.render(world, dt, effects);
   },
 });
 
@@ -220,6 +314,8 @@ window.__GAME_DEBUG__ = {
   getWorld: () => world,
   getState: () => fsm.state,
   getLevelIndex: () => fsm.levelIndex,
+  getAudio: () => audio,
+  getEffects: () => effects,
   resetChamber: resetCurrentChamber,
   restartRun: restartFullRun,
 };
