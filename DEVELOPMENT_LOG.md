@@ -28,3 +28,14 @@
   - `src/render/renderer.js`: Smooth visual interpolation for levers, barriers, and mirrors; beam endpoint flares; pooled particle & flash rendering; camera shake transform.
   - `src/core/input.js`: Added `mute` (`KeyM`) action binding.
   - `src/main.js`, `index.html`: Wired `EffectsManager`, `AudioManager`, state-diff feedback triggers, and HUD `Audio: On (M)` / `Audio: Muted (M)` button.
+
+## Feature Update: Dedicated Push Block Control (`Q` Key)
+- **Date:** 2026-12-20
+- **Status:** Completed & Verified
+- **Files Created:**
+  - `tests/push-control.test.mjs`: 13 automated checks for `Q` push, no repeat on hold, cardinal normalization, wall/barrier/occupied blocking, WASD/Arrows/E/Space preservation, and Chamber I & II solutions.
+- **Files Modified:**
+  - `src/core/input.js`: Added `push: ['KeyQ']` action binding and `clear()` method for pause/reset/restart.
+  - `src/game/physics.js`: Added `getCardinalFacing(player)` and `triggerDedicatedPush(world)` (preserving walk-into-block pushing).
+  - `src/main.js`: Wired `input.isActionJustPressed('push')` to `triggerDedicatedPush(world)` with stone-push feedback, and `input.clear()` on pause/reset/restart.
+  - `index.html`, `README.md`, `TEST_REPORT.md`, `IMPLEMENTATION_CHECKLIST.md`: Updated HUD controls (`Push: Q`) and documentation.

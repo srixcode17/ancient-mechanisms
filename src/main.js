@@ -8,7 +8,7 @@ import { GameLoop } from './core/engine.js';
 import { InputManager } from './core/input.js';
 import { GAME_STATE, GameStateMachine } from './core/stateMachine.js';
 import { LEVELS, createChamberState } from './levels/levels.js';
-import { stepPhysics } from './game/physics.js';
+import { stepPhysics, triggerDedicatedPush } from './game/physics.js';
 import { triggerInteraction, updateMechanisms } from './game/mechanisms.js';
 import { stepHazards } from './game/hazards.js';
 import { TombRenderer } from './render/renderer.js';
@@ -55,11 +55,13 @@ function loadLevel(index, nextState = GAME_STATE.PLAYING) {
 }
 
 function resetCurrentChamber() {
+  input.clear();
   loadLevel(fsm.levelIndex, GAME_STATE.PLAYING);
   canvas.focus();
 }
 
 function restartFullRun() {
+  input.clear();
   loadLevel(0, GAME_STATE.PLAYING);
   canvas.focus();
 }
@@ -253,8 +255,10 @@ export function stepSimulation(dt) {
   if (input.isActionJustPressed('pause')) {
     if (fsm.is(GAME_STATE.PLAYING)) {
       fsm.setState(GAME_STATE.PAUSED);
+      input.clear();
     } else if (fsm.is(GAME_STATE.PAUSED)) {
       fsm.setState(GAME_STATE.PLAYING);
+      input.clear();
     }
   }
 
@@ -273,6 +277,16 @@ export function stepSimulation(dt) {
     let interaction = null;
     if (input.isActionJustPressed('interact')) {
       interaction = triggerInteraction(world);
+    }
+
+    if (input.isActionJustPressed('push')) {
+      const pushedBlock = triggerDedicatedPush(world);
+      if (pushedBlock) {
+        audio.playPlate(false);
+        const origin = computeChamberOrigin(world.cols, world.rows, 36);
+        const pos = tileToScreen(pushedBlock.x, pushedBlock.y, origin);
+        effects.spawnBurst(pos.x, pos.y + 4, 5, '#d7be92', 35);
+      }
     }
 
     const moveDir = input.getLogicalMoveVector();

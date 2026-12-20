@@ -10,6 +10,7 @@ const ACTION_BINDINGS = {
   move_left: ['KeyA', 'ArrowLeft'],
   move_right: ['KeyD', 'ArrowRight'],
   interact: ['KeyE', 'Space'],
+  push: ['KeyQ'],
   reset: ['KeyR'],
   pause: ['Escape', 'KeyP'],
   mute: ['KeyM'],
@@ -115,6 +116,14 @@ export class InputManager {
       x: lx / len,
       y: ly / len,
     };
+  }
+
+  /**
+   * Clears all held and edge-triggered input states (e.g., on pause/reset/blur).
+   */
+  clear() {
+    this._heldCodes.clear();
+    this._justPressedCodes.clear();
   }
 
   /**

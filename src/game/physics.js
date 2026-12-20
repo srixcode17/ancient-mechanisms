@@ -167,6 +167,7 @@ function updatePushBlocks(world, dt) {
 
 export function tryStartBlockPush(world, block, dx, dy) {
   if (!block || block.moving) return false;
+  if (Math.abs(dx) + Math.abs(dy) !== 1) return false;
   const targetGx = block.gx + dx;
   const targetGy = block.gy + dy;
 
@@ -183,6 +184,33 @@ export function tryStartBlockPush(world, block, dx, dy) {
   block.toY = targetGy + 0.5;
   block.moveProgress = 0;
   return true;
+}
+
+/**
+ * Maps the player's facing vector (which may be diagonal) to a cardinal
+ * unit direction { dx, dy } for grid-aligned block pushing.
+ */
+export function getCardinalFacing(player) {
+  const fx = player.facingX ?? 0;
+  const fy = player.facingY ?? -1;
+  if (Math.abs(fx) >= Math.abs(fy)) {
+    return { dx: fx >= 0 ? 1 : -1, dy: 0 };
+  }
+  return { dx: 0, dy: fy >= 0 ? 1 : -1 };
+}
+
+/**
+ * Dedicated Q-key push action: checks the adjacent tile in front of the player's
+ * cardinal facing direction and pushes any stationary block there 1 tile forward.
+ */
+export function triggerDedicatedPush(world) {
+  const player = world.player;
+  const { dx, dy } = getCardinalFacing(player);
+  const adjGx = Math.floor(player.x) + dx;
+  const adjGy = Math.floor(player.y) + dy;
+  const block = getBlockAtTile(world, adjGx, adjGy);
+  if (!block || block.moving) return null;
+  return tryStartBlockPush(world, block, dx, dy) ? block : null;
 }
 
 /**

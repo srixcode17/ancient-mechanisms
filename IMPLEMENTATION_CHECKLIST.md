@@ -37,4 +37,5 @@
 - [x] 100ms trauma-based screen shake, short hit-stop, & gold/crimson flash feedback
 - [x] Web Audio API sound system (`Master` / `SFX` / `Ambience` / `UI` buses, safe unlock, `M` / button mute toggle)
 - [x] GitHub Pages release readiness (`README.md`, relative paths, zero external dependencies)
-- [x] Full automated regression suite (`m1`, `m2`, `m3`, `m3_audit`, `m4` all Exit Code 0) & live browser verification (Chamber I complete; Chamber II partial due to browser worker timeout)
+- [x] Full automated regression suite (`m1`, `m2`, `m3`, `m3_audit`, `m4`, `push-control` all Exit Code 0) & live browser verification (Chamber I complete + `Q` push verified; Chamber II partial in-browser due to earlier worker timeout)
+- [x] Dedicated `Q` key push-block control (`src/core/input.js`, `src/game/physics.js`, `src/main.js`, `index.html`, `tests/push-control.test.mjs`)

@@ -12,8 +12,8 @@ An isometric 2D Egyptian tomb puzzle-adventure built with HTML5 Canvas, CSS3, an
 
 ## Controls
 - **Move**: `WASD` or `Arrow Keys` (screen-aligned 8-directional movement)
+- **Push Block**: `Q` (pushes an adjacent block 1 tile in your cardinal facing direction; walk-into-block pushing is also preserved)
 - **Interact (Levers / Mirrors)**: `E` or `Space`
-- **Push Blocks**: Walk into a limestone push-block
 - **Reset Current Chamber**: `R` (or **Reset Chamber (R)** button)
 - **Restart Full Run**: **Restart Run** button in HUD
 - **Pause / Resume**: `P` or `Escape`
@@ -37,6 +37,7 @@ node tests/m2.test.mjs
 node tests/m3.test.mjs
 node tests/m3_audit.test.mjs
 node tests/m4.test.mjs
+node tests/push-control.test.mjs
 ```
 
 ## Project Structure
@@ -71,6 +72,7 @@ tests/
   m3.test.mjs
   m3_audit.test.mjs
   m4.test.mjs
+  push-control.test.mjs
 ```
 
 ## GitHub Pages Deployment

@@ -7,7 +7,15 @@
 - **`node tests/m3.test.mjs`**: `ALL MILESTONE 3 LEVEL 2, HAZARDS & STATE TESTS PASSED` — **Exit Code: `0`**
 - **`node tests/m3_audit.test.mjs`**: `ALL M3 AUDIT CHECKS PASSED` — **Exit Code: `0`**
 - **`node tests/m4.test.mjs`**: `ALL MILESTONE 4 AUDIO & GAME FEEL TESTS PASSED` — **Exit Code: `0`**
-- **Combined (`m1 && m2 && m3 && m3_audit && m4`)**: **Exit Code: `0`**
+- **`node tests/push-control.test.mjs`**: `ALL DEDICATED Q PUSH-CONTROL TESTS PASSED` — **Exit Code: `0`**
+- **Combined (`m1 && m2 && m3 && m3_audit && m4 && push-control`)**: **Exit Code: `0`**
+
+## Dedicated `Q` Push-Control Browser Verification (`http://localhost:4173/`)
+- **Date:** 2026-12-20
+- **Console Errors & Network**: `0` console errors; `16/16` GET requests returned HTTP `200`. **PASS**
+- **HUD Controls**: Confirmed bottom HUD displays `Move: WASD / Arrows • Push: Q • Interact: E / Space • Reset: R`. **PASS**
+- **Chamber I `Q` Pushing**: Verified `KeyQ` pushes block `(4,7)` 1 tile West to `(3,7)` and a second `KeyQ` pushes it onto Plate `(2,7)`, lighting the cyan conduit and lowering Barrier `(5,5)`. **PASS**
+- **Chamber II `Q` Verification**: Verified in automated `tests/push-control.test.mjs`; not separately re-run in-browser.
 
 ## Live Browser Verification (`http://localhost:4173/`)
 - **Console Errors / Uncaught Exceptions**: `0` across all executed steps. **PASS**
