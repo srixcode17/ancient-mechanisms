@@ -28,6 +28,7 @@ export class TombRenderer {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.elapsed = 0;
+    this.animState = new Map();
 
     // Pre-allocated dust motes (zero per-frame allocations)
     this.motes = Array.from({ length: 24 }, (_, i) => ({
@@ -37,6 +38,21 @@ export class TombRenderer {
       speedY: 5 + (i % 5) * 2.2,
       phase: i * 0.7,
     }));
+  }
+
+  _approach(key, target, speed, dt) {
+    const cur = this.animState.has(key) ? this.animState.get(key) : target;
+    const next = cur + (target - cur) * Math.min(1, dt * speed);
+    this.animState.set(key, next);
+    return next;
+  }
+
+  _approachAngle(key, targetDeg, speed, dt) {
+    const cur = this.animState.has(key) ? this.animState.get(key) : targetDeg;
+    let diff = ((targetDeg - cur + 540) % 360) - 180;
+    const next = cur + diff * Math.min(1, dt * speed);
+    this.animState.set(key, next);
+    return next;
   }
 
   render(world, dt) {
@@ -86,11 +102,12 @@ export class TombRenderer {
     }
 
     for (const barrier of world.barriers || []) {
-      if (!barrier.open) {
+      const h = this._approach(`barrier:${world.levelId}:${barrier.id}`, barrier.open ? 0 : 30, 14, dt);
+      if (h > 1) {
         drawList.push({
           depth: barrier.gx + 0.5 + (barrier.gy + 0.5),
           order: 1,
-          draw: () => this._drawClosedBarrier(ctx, barrier, origin),
+          draw: () => this._drawAnimatedBarrier(ctx, barrier, origin, h),
         });
       }
     }
@@ -104,18 +121,20 @@ export class TombRenderer {
     }
 
     for (const lever of world.levers || []) {
+      const tilt = this._approach(`lever:${world.levelId}:${lever.id}`, lever.active ? 10 : -10, 16, dt);
       drawList.push({
         depth: lever.gx + 0.5 + (lever.gy + 0.5),
         order: 1,
-        draw: () => this._drawLever(ctx, lever, origin),
+        draw: () => this._drawLever(ctx, lever, origin, tilt),
       });
     }
 
     for (const mirror of world.mirrors || []) {
+      const visAngle = this._approachAngle(`mirror:${world.levelId}:${mirror.id}`, mirror.angle, 18, dt);
       drawList.push({
         depth: mirror.gx + 0.5 + (mirror.gy + 0.5),
         order: 1,
-        draw: () => this._drawMirror(ctx, mirror, origin),
+        draw: () => this._drawMirror(ctx, mirror, origin, visAngle),
       });
     }
 
@@ -355,9 +374,9 @@ export class TombRenderer {
     ctx.restore();
   }
 
-  _drawClosedBarrier(ctx, barrier, origin) {
+  _drawAnimatedBarrier(ctx, barrier, origin, height) {
     const center = tileToScreen(barrier.gx + 0.5, barrier.gy + 0.5, origin);
-    const verts = this._drawIsoPrism(ctx, center.x, center.y, 0.42, 30, {
+    const verts = this._drawIsoPrism(ctx, center.x, center.y, 0.42, height, {
       top: '#9c7848',
       left: '#6e512e',
       right: '#4f391f',
@@ -365,10 +384,11 @@ export class TombRenderer {
       highlight: 'rgba(228, 184, 92, 0.45)',
     });
 
-    // Cyan lock seal on front faces
-    const midY = (verts.tBottom.y + verts.bBottom.y) * 0.5;
-    ctx.fillStyle = 'rgba(77, 226, 209, 0.75)';
-    ctx.fillRect(verts.tBottom.x - 3, midY - 5, 6, 10);
+    if (height > 10) {
+      const midY = (verts.tBottom.y + verts.bBottom.y) * 0.5;
+      ctx.fillStyle = 'rgba(77, 226, 209, 0.75)';
+      ctx.fillRect(verts.tBottom.x - 3, midY - 4, 6, Math.min(10, height * 0.35));
+    }
   }
 
   _drawGate(ctx, gate, origin) {
@@ -426,7 +446,7 @@ export class TombRenderer {
     }
   }
 
-  _drawLever(ctx, lever, origin) {
+  _drawLever(ctx, lever, origin, tilt = lever.active ? 10 : -10) {
     const center = tileToScreen(lever.gx + 0.5, lever.gy + 0.5, origin);
     this._drawIsoPrism(ctx, center.x, center.y, 0.28, 10, {
       top: '#a9854c',
@@ -438,7 +458,6 @@ export class TombRenderer {
 
     const baseX = center.x;
     const baseY = center.y - 10;
-    const tilt = lever.active ? 10 : -10;
     const tipX = baseX + tilt;
     const tipY = baseY - 16;
 
@@ -485,7 +504,7 @@ export class TombRenderer {
     ctx.stroke();
   }
 
-  _drawMirror(ctx, mirror, origin) {
+  _drawMirror(ctx, mirror, origin, visAngle = mirror.angle) {
     const center = tileToScreen(mirror.gx + 0.5, mirror.gy + 0.5, origin);
 
     // Bronze pedestal
@@ -498,7 +517,7 @@ export class TombRenderer {
     });
 
     // Normal vector in logical space -> isometric screen space
-    const n = angleToVector(mirror.angle);
+    const n = angleToVector(visAngle);
     const nScreenX = n.x - n.y;
     const nScreenY = (n.x + n.y) * 0.5;
     const nLen = Math.hypot(nScreenX, nScreenY) || 1;
