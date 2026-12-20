@@ -12,6 +12,7 @@ const ACTION_BINDINGS = {
   interact: ['KeyE', 'Space'],
   reset: ['KeyR'],
   pause: ['Escape', 'KeyP'],
+  mute: ['KeyM'],
 };
 
 const PREVENT_DEFAULT_CODES = new Set([
