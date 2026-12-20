@@ -55,13 +55,19 @@ export class TombRenderer {
     return next;
   }
 
-  render(world, dt) {
+  render(world, dt, effects = null) {
     this.elapsed += dt;
     const ctx = this.ctx;
     const origin = computeChamberOrigin(world.cols, world.rows, WALL_HEIGHT);
+    const shake = effects ? effects.getShakeOffset() : { x: 0, y: 0 };
 
     // 1. Deep tomb background + warm central torchlight vignette
     this._drawBackground(ctx);
+
+    ctx.save();
+    if (shake.x !== 0 || shake.y !== 0) {
+      ctx.translate(shake.x, shake.y);
+    }
 
     // 2. Dark sandstone floor tiles + wall ambient shadows
     this._drawFloor(ctx, world, origin);
@@ -182,8 +188,18 @@ export class TombRenderer {
       this._drawInteractPrompt(ctx, world.nearestInteractable, origin);
     }
 
-    // 7. Subtle floating tomb dust motes
+    // 7. Pooled particles (inside world camera shake space)
+    if (effects) {
+      this._drawParticles(ctx, effects.particles);
+    }
+
+    ctx.restore(); // End camera shake transform
+
+    // 8. Subtle floating tomb dust motes & flash overlay
     this._drawDustMotes(ctx, dt);
+    if (effects && effects.flashAlpha > 0.005) {
+      this._drawFlashOverlay(ctx, effects.flashColor, effects.flashAlpha);
+    }
   }
 
   _drawBackground(ctx) {
@@ -618,8 +634,47 @@ export class TombRenderer {
       ctx.strokeStyle = '#fff3b8';
       ctx.lineWidth = 2.6;
       ctx.stroke();
+
+      // Endpoint flare
+      ctx.beginPath();
+      ctx.arc(p2.x, p2.y + BEAM_ELEVATION, 4.2 * pulse, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 240, 175, 0.78)';
+      ctx.fill();
     }
 
+    ctx.restore();
+  }
+
+  _drawParticles(ctx, particles) {
+    ctx.save();
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      if (!p.active) continue;
+      const alpha = Math.max(0, 1 - p.life / p.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawFlashOverlay(ctx, color, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const grad = ctx.createRadialGradient(
+      LOGICAL_WIDTH * 0.5,
+      LOGICAL_HEIGHT * 0.5,
+      LOGICAL_WIDTH * 0.2,
+      LOGICAL_WIDTH * 0.5,
+      LOGICAL_HEIGHT * 0.5,
+      LOGICAL_WIDTH * 0.62
+    );
+    grad.addColorStop(0, 'rgba(0,0,0,0)');
+    grad.addColorStop(1, color);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     ctx.restore();
   }
 
