@@ -114,4 +114,38 @@ export class AudioManager {
     osc.start(now);
     osc.stop(now + duration + 0.02);
   }
+
+  playLever() {
+    const j = this._nextJitter();
+    this._playTone({ type: 'triangle', freq: 180 * j, endFreq: 95, duration: 0.11, gain: 0.28 });
+    this._playTone({ type: 'sine', freq: 420 * j, endFreq: 620, duration: 0.09, gain: 0.15, delay: 0.03 });
+  }
+
+  playMirrorRotate() {
+    const j = this._nextJitter();
+    this._playTone({ type: 'sine', freq: 520 * j, endFreq: 760 * j, duration: 0.09, gain: 0.2 });
+    this._playTone({ type: 'triangle', freq: 240 * j, endFreq: 190, duration: 0.07, gain: 0.14 });
+  }
+
+  playPlate(active) {
+    const j = this._nextJitter();
+    this._playTone({
+      type: 'triangle',
+      freq: (active ? 155 : 210) * j,
+      endFreq: active ? 95 : 150,
+      duration: 0.12,
+      gain: 0.24,
+    });
+  }
+
+  playBarrier(open) {
+    const j = this._nextJitter();
+    this._playTone({
+      type: 'sawtooth',
+      freq: (open ? 110 : 165) * j,
+      endFreq: open ? 185 : 85,
+      duration: 0.22,
+      gain: 0.14,
+    });
+  }
 }
