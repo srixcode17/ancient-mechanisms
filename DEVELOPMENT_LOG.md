@@ -14,17 +14,17 @@
 
 ## Milestone 3: Level 2 (*Sanctum of Osiris*), Hazards, Timer & Game States
 - **Date:** 2026-12-17
-- **Status:** Completed & Verified
+- **Status:** Completed & Verified (Git checkpoint `551b837`)
+
+## Milestone 4: Visual Polish, Game Feel, Audio, Performance & Release Readiness
+- **Date:** 2026-12-17
+- **Status:** Completed
 - **Files Created:**
-  - `src/core/stateMachine.js`: `GAME_STATE` (`START`, `PLAYING`, `PAUSED`, `LEVEL_CLEAR`, `WIN`, `LOSE`) and `GameStateMachine`.
-  - `src/game/hazards.js`: Patrolling Stone Sarcophagi (`stepHazards`), exact patrol speeds & endpoint pauses, 4s collision penalty, 1.0s invulnerability, entrance respawn, and non-negative timer clamping.
-  - `src/ui/screens.js`: `ScreenOverlay` controller for `START`, `PAUSED`, `LEVEL_CLEAR`, `WIN`, and `LOSE` dialogs with keyboard focus management.
-  - `tests/m3.test.mjs`: Automated Milestone 3 test suite covering Level 2 configuration, trap patrols/penalties, `passThrough` receptor, full Level 2 solution, and game state transitions.
-  - `tests/m3_audit.test.mjs`: Elapsed-time hazard patrol/pause, pause-freeze, and chamber-vs-run reset audit tests.
-- **Audit Fix:**
-  - `src/game/hazards.js`: Carried over leftover `moveDt` when `pauseTimer` expires mid-tick for exact `0.35s`/`0.30s` endpoint pauses.
+  - `src/render/effects.js`: `EffectsManager` with 100ms trauma-based camera shake, short hit-stop (`0.05s`/`0.06s`), gold/crimson flash overlays, and pre-allocated 64-particle pool (zero per-frame allocations).
+  - `src/audio/audioManager.js`: `AudioManager` using Web Audio API (`Master` ← `SFX`, `Ambience`, `UI` buses), safe user-gesture unlock, graceful fallback if `AudioContext` is unavailable, squared volume curve, SFX pitch/volume variation, and tomb ambience drone.
+  - `tests/m4.test.mjs`: Automated tests for `AudioManager` (graceful fallback + mock `AudioContext` bus/mute/volume checks) and `EffectsManager` (100ms shake, hit-stop, flash decay, pooled particles).
+  - `README.md`: Controls, gameplay overview, local static server instructions, test commands, project structure, and GitHub Pages deployment guide.
 - **Files Modified:**
-  - `src/levels/levels.js`: Added Level 2 (*Sanctum of Osiris*, `14x10`, 60s timer, spawn `(7,8)`, gate `(7,0)`, emitter `(1,7)`, levers `(3,8)` & `(10,4)`, plates `(5,6)` & `(10,5)`, blocks `(5,7)` & `(9,5)`, barriers `(5,2)`, `(12,5)`, `(11,7)`, mirrors `(1,2)@0°`, `(12,2)@225°`, `(12,7)@90°`, receptors `(7,2) passThrough=true` & `(9,7) passThrough=false`, West & East patrolling sarcophagi, recessed conduits).
-  - `src/game/raycaster.js`: Added `receptor.passThrough` support so Receptor 1 activates and passes the solar beam through to Mirror 2.
-  - `src/render/renderer.js`: Added patrol track grooves, 3D stone sarcophagi with glowing eyes, and explorer post-hit invulnerability flash.
-  - `src/main.js`, `index.html`, `style.css`: Wired `START` → `PLAYING` → `LEVEL_CLEAR` → `WIN` / `LOSE` (+ `PAUSED`), 60s countdown HUD, `R` chamber-only reset, and HUD `Restart Run` full-run reset.
+  - `src/render/renderer.js`: Smooth visual interpolation for levers, barriers, and mirrors; beam endpoint flares; pooled particle & flash rendering; camera shake transform.
+  - `src/core/input.js`: Added `mute` (`KeyM`) action binding.
+  - `src/main.js`, `index.html`: Wired `EffectsManager`, `AudioManager`, state-diff feedback triggers, and HUD `Audio: On (M)` / `Audio: Muted (M)` button.
