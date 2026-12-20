@@ -148,4 +148,43 @@ export class AudioManager {
       gain: 0.14,
     });
   }
+
+  playReceptor() {
+    this._playTone({ type: 'sine', freq: 523.25, duration: 0.25, gain: 0.22 });
+    this._playTone({ type: 'sine', freq: 659.25, duration: 0.28, gain: 0.18, delay: 0.06 });
+    this._playTone({ type: 'sine', freq: 783.99, duration: 0.35, gain: 0.16, delay: 0.12 });
+  }
+
+  playGateOpen() {
+    this._playTone({ type: 'sawtooth', freq: 92, endFreq: 65, duration: 0.4, gain: 0.18 });
+    this._playTone({ type: 'sine', freq: 392, duration: 0.35, gain: 0.2, delay: 0.05 });
+    this._playTone({ type: 'sine', freq: 587.33, duration: 0.45, gain: 0.2, delay: 0.14 });
+  }
+
+  playTrapHit() {
+    this._playTone({ type: 'sawtooth', freq: 145, endFreq: 55, duration: 0.24, gain: 0.3 });
+    this._playTone({ type: 'square', freq: 210, endFreq: 95, duration: 0.16, gain: 0.14, delay: 0.02 });
+  }
+
+  playUiClick() {
+    this._playTone({ bus: 'ui', type: 'sine', freq: 620, endFreq: 740, duration: 0.06, gain: 0.16 });
+  }
+
+  playLevelClear() {
+    this._playTone({ bus: 'ui', type: 'sine', freq: 523.25, duration: 0.2, gain: 0.2 });
+    this._playTone({ bus: 'ui', type: 'sine', freq: 659.25, duration: 0.2, gain: 0.2, delay: 0.1 });
+    this._playTone({ bus: 'ui', type: 'sine', freq: 783.99, duration: 0.35, gain: 0.22, delay: 0.2 });
+  }
+
+  playWin() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      this._playTone({ bus: 'ui', type: 'sine', freq: f, duration: 0.35, gain: 0.2, delay: i * 0.11 });
+    });
+  }
+
+  playLose() {
+    this._playTone({ bus: 'ui', type: 'triangle', freq: 260, endFreq: 130, duration: 0.35, gain: 0.24 });
+    this._playTone({ bus: 'ui', type: 'triangle', freq: 196, endFreq: 98, duration: 0.45, gain: 0.22, delay: 0.18 });
+  }
 }
