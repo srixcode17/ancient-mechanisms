@@ -18,3 +18,63 @@ An isometric 2D Egyptian tomb puzzle-adventure built with HTML5 Canvas, CSS3, an
 - **Restart Full Run**: **Restart Run** button in HUD
 - **Pause / Resume**: `P` or `Escape`
 - **Mute / Unmute Audio**: `M` (or **Audio: On / Muted** button)
+
+## Local Run Instructions
+Because ES Modules require an HTTP server (rather than `file://`), serve the root folder with any static server:
+
+```bash
+npx serve -l 4173 .
+# or
+python -m http.server 4173
+```
+
+Then open `http://localhost:4173/` in a modern browser.
+
+## Automated Tests
+```bash
+node tests/m1.test.mjs
+node tests/m2.test.mjs
+node tests/m3.test.mjs
+node tests/m3_audit.test.mjs
+node tests/m4.test.mjs
+```
+
+## Project Structure
+```text
+index.html
+style.css
+README.md
+src/
+  main.js
+  audio/
+    audioManager.js
+  core/
+    engine.js
+    input.js
+    stateMachine.js
+  game/
+    hazards.js
+    mechanisms.js
+    physics.js
+    raycaster.js
+  levels/
+    levels.js
+  render/
+    effects.js
+    iso.js
+    renderer.js
+  ui/
+    screens.js
+tests/
+  m1.test.mjs
+  m2.test.mjs
+  m3.test.mjs
+  m3_audit.test.mjs
+  m4.test.mjs
+```
+
+## GitHub Pages Deployment
+All paths are relative (`style.css`, `src/main.js`) with no build step or backend required. To deploy:
+1. Push the repository to GitHub.
+2. In **Settings → Pages**, set Source to **Deploy from a branch** (`main`, `/ (root)`).
+3. Open the published GitHub Pages URL.
