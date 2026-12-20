@@ -49,6 +49,7 @@ export class AudioManager {
 
       this.buses = { master, sfx, ambience, ui };
       this.initialized = true;
+      this._startAmbience();
       return true;
     } catch {
       this.ctx = null;
@@ -113,6 +114,31 @@ export class AudioManager {
     env.connect(this.buses[bus] || this.buses.sfx);
     osc.start(now);
     osc.stop(now + duration + 0.02);
+  }
+
+  _startAmbience() {
+    if (this._ambienceStarted || !this.ctx || !this.buses.ambience) return;
+    this._ambienceStarted = true;
+    try {
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 180;
+      filter.connect(this.buses.ambience);
+
+      for (const freq of [65.41, 98.0]) {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        g.gain.value = 0.08;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start();
+        this._ambienceNodes.push(osc);
+      }
+    } catch {
+      // Ignore if ambience node setup fails
+    }
   }
 
   playLever() {
