@@ -1,0 +1,20 @@
+# Ancient Mechanisms (Adventure G0631)
+
+An isometric 2D Egyptian tomb puzzle-adventure built with HTML5 Canvas, CSS3, and Vanilla JavaScript ES Modules (zero external frameworks or dependencies, GitHub Pages ready).
+
+## Features
+- **2:1 Isometric Tomb Renderer**: Dark sandstone diamond-beveled floors, elevated limestone walls, recessed glowing floor conduits, carved push-blocks, bronze mechanisms, and painter's-algorithm depth sorting.
+- **Solar Reflection Raycasting**: 8-orientation bronze mirrors rotating `45°` clockwise per interaction, real vector reflection math, up to `8` reflections, and pass-through/terminal solar receptors.
+- **Two Complete Chambers**:
+  - **Chamber I — Hall of the Rising Sun**: Infinite-time training chamber introducing levers, pressure plates, limestone push-blocks, barriers, and mirror reflection.
+  - **Chamber II — Sanctum of Osiris**: 60-second timed chamber with 2 levers, 2 pressure plates, 2 push-blocks, 3 mirrors, 2 solar receptors, and 2 patrolling stone sarcophagi.
+- **Synthesized Web Audio & Game Feel**: `Master` / `SFX` / `Ambience` / `UI` audio buses, `100ms` trauma camera shake, short hit-stop, gold/crimson flash feedback, and pooled particles.
+
+## Controls
+- **Move**: `WASD` or `Arrow Keys` (screen-aligned 8-directional movement)
+- **Interact (Levers / Mirrors)**: `E` or `Space`
+- **Push Blocks**: Walk into a limestone push-block
+- **Reset Current Chamber**: `R` (or **Reset Chamber (R)** button)
+- **Restart Full Run**: **Restart Run** button in HUD
+- **Pause / Resume**: `P` or `Escape`
+- **Mute / Unmute Audio**: `M` (or **Audio: On / Muted** button)
