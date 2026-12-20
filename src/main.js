@@ -12,20 +12,33 @@ import { stepPhysics } from './game/physics.js';
 import { triggerInteraction, updateMechanisms } from './game/mechanisms.js';
 import { stepHazards } from './game/hazards.js';
 import { TombRenderer } from './render/renderer.js';
+import { AudioManager } from './audio/audioManager.js';
 import { ScreenOverlay } from './ui/screens.js';
 
 const canvas = document.getElementById('game-canvas');
 const chamberEl = document.getElementById('hud-chamber');
 const statusEl = document.getElementById('hud-status');
 const timerEl = document.getElementById('hud-timer');
+const muteBtn = document.getElementById('btn-mute');
 const resetChamberBtn = document.getElementById('btn-reset-chamber');
 const restartRunBtn = document.getElementById('btn-restart-run');
 const pauseBtn = document.getElementById('btn-pause');
 
 const input = new InputManager(window);
 const renderer = new TombRenderer(canvas);
+const audio = new AudioManager();
 const fsm = new GameStateMachine(GAME_STATE.START);
 let world = createChamberState(0);
+
+function unlockAudioOnce() {
+  audio.unlock();
+}
+window.addEventListener('keydown', unlockAudioOnce, { once: true });
+window.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+
+function syncMuteButton() {
+  muteBtn.textContent = audio.isMuted() ? 'Audio: Muted (M)' : 'Audio: On (M)';
+}
 
 let lastChamberText = '';
 let lastStatusText = '';
@@ -115,6 +128,13 @@ function syncHud() {
   overlay.sync(fsm.state);
 }
 
+muteBtn.addEventListener('click', () => {
+  audio.unlock();
+  audio.toggleMute();
+  syncMuteButton();
+  canvas.focus();
+});
+
 resetChamberBtn.addEventListener('click', () => {
   resetCurrentChamber();
 });
@@ -133,9 +153,15 @@ pauseBtn.addEventListener('click', () => {
   syncHud();
 });
 
+syncMuteButton();
 syncHud();
 
 export function stepSimulation(dt) {
+  if (input.isActionJustPressed('mute')) {
+    audio.unlock();
+    audio.toggleMute();
+    syncMuteButton();
+  }
   if (input.isActionJustPressed('pause')) {
     if (fsm.is(GAME_STATE.PLAYING)) {
       fsm.setState(GAME_STATE.PAUSED);
