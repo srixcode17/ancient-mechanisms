@@ -79,8 +79,9 @@ export function updateMechanisms(world) {
     }
   }
 
-  // 3. Apply plate/lever links to barriers
+  // 3. Apply plate/lever links to barriers (skip shutterCycle barriers managed by celestialShutters.js)
   for (const barrier of world.barriers || []) {
+    if (barrier.shutterCycle) continue;
     let shouldOpen = false;
     if (barrier.linkedPlateId) {
       const plate = (world.plates || []).find((pl) => pl.id === barrier.linkedPlateId);
@@ -96,10 +97,16 @@ export function updateMechanisms(world) {
   // 4. Cast solar beams and evaluate receptors
   castSolarBeams(world);
 
-  // 5. Gate opens when all required solar receptors are powered
+  // 5. Gate opens when all required receptors are powered AND any exit-required plates are active
   if (world.gate) {
     const required = (world.receptors || []).filter((r) => r.required !== false);
-    world.gate.open = required.length > 0 && required.every((r) => r.powered);
+    const receptorsOk = required.length > 0 && required.every((r) => r.powered);
+    const reqPlates = world.exitRequiresPlateIds || [];
+    const platesOk = reqPlates.every((pid) => {
+      const plate = (world.plates || []).find((p) => p.id === pid);
+      return Boolean(plate && plate.active);
+    });
+    world.gate.open = receptorsOk && platesOk;
   }
 
   // 6. Check if explorer walked through the opened gate

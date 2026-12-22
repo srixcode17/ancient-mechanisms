@@ -39,3 +39,11 @@
 - [x] GitHub Pages release readiness (`README.md`, relative paths, zero external dependencies)
 - [x] Full automated regression suite (`m1`, `m2`, `m3`, `m3_audit`, `m4`, `push-control` all Exit Code 0) & live browser verification (Chamber I complete + `Q` push verified; Chamber II partial in-browser due to earlier worker timeout)
 - [x] Dedicated `Q` key push-block control (`src/core/input.js`, `src/game/physics.js`, `src/main.js`, `index.html`, `tests/push-control.test.mjs`)
+
+## Milestone 5 — Chamber III: The Astral Observatory
+- [x] M5-A Level 3 `16×12` config & approved geometry
+- [x] M5-B Straight East beam, Beam Gate, permanent receptor latching & Plate 2 exit requirement
+- [x] M5-C Independent Celestial Shutters (8s / 10s) & Starfall Zones (-5s, respawn, 1s invuln)
+- [x] M5-D Cosmic observatory visual theme, Astral audio & HUD status
+- [x] M5-E `tests/m5.test.mjs` real 60s solvability test & all 7 automated suites passing
+- [ ] Manual browser verification of Chamber III (Chrome DevTools unavailable in session)

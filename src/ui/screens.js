@@ -9,7 +9,7 @@ const SCREEN_COPY = {
   [GAME_STATE.START]: {
     title: 'ANCIENT MECHANISMS',
     subtitle: 'Adventure G0631 — Chambers of the Sun',
-    body: 'Align bronze mirrors, power solar receptors, and unlock the tomb gates. Watch out for patrolling sarcophagi in Chamber II.',
+    body: 'Align bronze mirrors, power solar receptors, and unlock the tomb gates across three escalating chambers.',
     primaryLabel: 'Begin Expedition',
     secondaryLabel: null,
   },
@@ -21,16 +21,16 @@ const SCREEN_COPY = {
     secondaryLabel: 'Restart Full Run',
   },
   [GAME_STATE.LEVEL_CLEAR]: {
-    title: 'CHAMBER I CLEARED',
-    subtitle: 'Hall of the Rising Sun Unlocked',
-    body: 'Proceed to Chamber II: Sanctum of Osiris. You will have 60 seconds to unlock the final gate.',
-    primaryLabel: 'Enter Chamber II',
-    secondaryLabel: 'Replay Chamber I',
+    title: 'CHAMBER CLEARED',
+    subtitle: 'Path to the Next Sanctum Unlocked',
+    body: 'Proceed deeper into the ancient mechanisms. Stay sharp against hazards and timed barriers.',
+    primaryLabel: 'Enter Next Chamber',
+    secondaryLabel: 'Replay Chamber',
   },
   [GAME_STATE.WIN]: {
     title: 'VICTORY',
-    subtitle: 'Sanctum of Osiris Conquered',
-    body: 'You mastered every ancient mechanism and escaped the tomb with the solar seals restored.',
+    subtitle: 'The Astral Observatory Restored',
+    body: 'You mastered every ancient mechanism and escaped the tomb with the solar and astral seals restored.',
     primaryLabel: 'Play Again (Full Run)',
     secondaryLabel: null,
   },
@@ -57,7 +57,7 @@ export class ScreenOverlay {
     this.secondaryBtn.addEventListener('click', () => onSecondary());
   }
 
-  sync(state) {
+  sync(state, levelIndex = 0) {
     if (state === GAME_STATE.PLAYING) {
       if (this.lastState !== state) {
         this.overlayEl.classList.add('hidden');
@@ -70,13 +70,35 @@ export class ScreenOverlay {
     if (!copy) return;
 
     if (this.lastState !== state) {
-      this.titleEl.textContent = copy.title;
-      this.subtitleEl.textContent = copy.subtitle;
-      this.bodyEl.textContent = copy.body;
-      this.primaryBtn.textContent = copy.primaryLabel;
+      let title = copy.title;
+      let subtitle = copy.subtitle;
+      let body = copy.body;
+      let primaryLabel = copy.primaryLabel;
+      let secondaryLabel = copy.secondaryLabel;
 
-      if (copy.secondaryLabel) {
-        this.secondaryBtn.textContent = copy.secondaryLabel;
+      if (state === GAME_STATE.LEVEL_CLEAR) {
+        if (levelIndex === 0) {
+          title = 'CHAMBER I CLEARED';
+          subtitle = 'Hall of the Rising Sun Unlocked';
+          body = 'Proceed to Chamber II: Sanctum of Osiris. You will have 60 seconds to unlock the next gate.';
+          primaryLabel = 'Enter Chamber II';
+          secondaryLabel = 'Replay Chamber I';
+        } else if (levelIndex === 1) {
+          title = 'CHAMBER II CLEARED';
+          subtitle = 'Sanctum of Osiris Unlocked';
+          body = 'Proceed to Chamber III: The Astral Observatory. Navigate Celestial Shutters and Starfall Zones in 60 seconds.';
+          primaryLabel = 'Enter Chamber III';
+          secondaryLabel = 'Replay Chamber II';
+        }
+      }
+
+      this.titleEl.textContent = title;
+      this.subtitleEl.textContent = subtitle;
+      this.bodyEl.textContent = body;
+      this.primaryBtn.textContent = primaryLabel;
+
+      if (secondaryLabel) {
+        this.secondaryBtn.textContent = secondaryLabel;
         this.secondaryBtn.classList.remove('hidden');
       } else {
         this.secondaryBtn.classList.add('hidden');

@@ -199,7 +199,7 @@ function movePlayerTo(world, tx, ty) {
   assert.equal(fsm.state, GAME_STATE.WIN);
   fsm.setState(GAME_STATE.LOSE);
   assert.equal(fsm.state, GAME_STATE.LOSE);
-  assert.equal(LEVELS.length, 2);
+  assert.ok(LEVELS.length >= 2);
 }
 
 console.log('ALL MILESTONE 3 LEVEL 2, HAZARDS & STATE TESTS PASSED');

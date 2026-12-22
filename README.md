@@ -80,3 +80,9 @@ All paths are relative (`style.css`, `src/main.js`) with no build step or backen
 1. Push the repository to GitHub.
 2. In **Settings → Pages**, set Source to **Deploy from a branch** (`main`, `/ (root)`).
 3. Open the published GitHub Pages URL.
+
+## Chamber III — The Astral Observatory (Milestone 5)
+- **Grid**: `16×12`, **Timer**: `60s`, **New mechanics**:
+  - **Celestial Shutters**: independently timed energy barriers (S1: 8s, S2: 10s) activated by Lever 2.
+  - **Starfall Zones**: periodic floor hazards (`-5s` penalty, respawn, `1.0s` invulnerability).
+- **Run Milestone 5 tests**: `node tests/m5.test.mjs`
