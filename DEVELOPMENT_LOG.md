@@ -39,3 +39,11 @@
   - `src/game/physics.js`: Added `getCardinalFacing(player)` and `triggerDedicatedPush(world)` (preserving walk-into-block pushing).
   - `src/main.js`: Wired `input.isActionJustPressed('push')` to `triggerDedicatedPush(world)` with stone-push feedback, and `input.clear()` on pause/reset/restart.
   - `index.html`, `README.md`, `TEST_REPORT.md`, `IMPLEMENTATION_CHECKLIST.md`: Updated HUD controls (`Push: Q`) and documentation.
+
+## Milestone 5 — Chamber III: The Astral Observatory (2026-12-23)
+- Created isolated branch `feature/level-3-astral-observatory`.
+- Added `src/game/celestialShutters.js` for independent Celestial Shutters (8s / 10s cycles) and Starfall Zones (1s warn / 1.5s active / -5s penalty / 1s invuln).
+- Added Chamber III (`16×12`, cosmic navy/gold/cyan theme) to `src/levels/levels.js` with exact approved coordinates and straight East energy beam.
+- Added receptor latching (`src/game/raycaster.js`) and `exitRequiresPlateIds` (`src/game/mechanisms.js`).
+- Added procedural Astral audio (`src/audio/audioManager.js`), cosmic visuals (`src/render/renderer.js`), multi-chamber overlay flow (`src/ui/screens.js`), and expanded Chamber III HUD (`src/main.js`).
+- Added `tests/m5.test.mjs` verifying real 60s solvability (`16.9s` elapsed, `43.1s` remaining); all 7 test suites pass.

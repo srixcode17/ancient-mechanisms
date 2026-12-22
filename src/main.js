@@ -11,6 +11,7 @@ import { LEVELS, createChamberState } from './levels/levels.js';
 import { stepPhysics, triggerDedicatedPush } from './game/physics.js';
 import { triggerInteraction, updateMechanisms } from './game/mechanisms.js';
 import { stepHazards } from './game/hazards.js';
+import { stepCelestialShutters, stepStarfallZones } from './game/celestialShutters.js';
 import { TombRenderer } from './render/renderer.js';
 import { EffectsManager } from './render/effects.js';
 import { computeChamberOrigin, tileToScreen } from './render/iso.js';
@@ -83,7 +84,8 @@ const overlay = new ScreenOverlay({
       fsm.setState(GAME_STATE.PLAYING);
       canvas.focus();
     } else if (fsm.is(GAME_STATE.LEVEL_CLEAR)) {
-      loadLevel(1, GAME_STATE.PLAYING);
+      const nextIdx = Math.min(LEVELS.length - 1, fsm.levelIndex + 1);
+      loadLevel(nextIdx, GAME_STATE.PLAYING);
       canvas.focus();
     } else if (fsm.is(GAME_STATE.WIN)) {
       restartFullRun();
@@ -104,7 +106,8 @@ const overlay = new ScreenOverlay({
 });
 
 function syncHud() {
-  const chamberText = `Chamber ${world.levelId === 1 ? 'I' : 'II'}: ${world.name}`;
+  const roman = world.levelId === 1 ? 'I' : world.levelId === 2 ? 'II' : 'III';
+  const chamberText = `Chamber ${roman}: ${world.name}`;
   if (chamberText !== lastChamberText) {
     chamberEl.textContent = chamberText;
     lastChamberText = chamberText;
@@ -113,7 +116,20 @@ function syncHud() {
   const poweredCount = world.receptors.filter((r) => r.powered).length;
   const totalCount = world.receptors.length;
   const gateText = world.gate && world.gate.open ? 'Gate Open' : 'Gate Sealed';
-  const nextStatus = `Receptors: ${poweredCount} / ${totalCount} • ${gateText}`;
+  let nextStatus = `Receptors: ${poweredCount} / ${totalCount} • ${gateText}`;
+
+  if (world.levelId === 3) {
+    const beamGate = world.barriers.find((b) => b.id === 'barrier-1');
+    const s1 = world.barriers.find((b) => b.id === 'shutter-1');
+    const s2 = world.barriers.find((b) => b.id === 'shutter-2');
+    const p2 = world.plates.find((p) => p.id === 'plate-2');
+    const bgStr = beamGate && beamGate.open ? 'Beam:OPEN' : 'Beam:SHUT';
+    const s1Str = s1 && s1.open ? 'S1:OPEN' : 'S1:SHUT';
+    const s2Str = s2 && s2.open ? 'S2:OPEN' : 'S2:SHUT';
+    const p2Str = p2 && p2.active ? 'P2:ON' : 'P2:OFF';
+    nextStatus = `Stars: ${poweredCount}/${totalCount} • ${bgStr} • ${s1Str} • ${s2Str} • ${p2Str} • ${gateText}`;
+  }
+
   if (nextStatus !== lastStatusText) {
     statusEl.textContent = nextStatus;
     lastStatusText = nextStatus;
@@ -134,7 +150,7 @@ function syncHud() {
     timerEl.classList.toggle('urgent', world.timeRemaining <= 15);
   }
 
-  overlay.sync(fsm.state);
+  overlay.sync(fsm.state, fsm.levelIndex);
 }
 
 muteBtn.addEventListener('click', () => {
@@ -201,28 +217,36 @@ function emitStateFeedback(before, w, trapHit, interaction) {
 
   for (let i = 0; i < w.barriers.length; i++) {
     if (w.barriers[i].open !== before.barriers[i]) {
-      audio.playBarrier(w.barriers[i].open);
+      if (w.barriers[i].shutterCycle) {
+        audio.playShutter(w.barriers[i].open);
+      } else {
+        audio.playBarrier(w.barriers[i].open);
+      }
       effects.triggerShake(4.5, 0.1);
       if (w.barriers[i].open) {
-        effects.triggerFlash('#ffd670', 0.16);
+        effects.triggerFlash(w.barriers[i].shutterCycle ? '#68e2ff' : '#ffd670', 0.16);
       }
       const pos = tileToScreen(w.barriers[i].gx + 0.5, w.barriers[i].gy + 0.5, origin);
-      effects.spawnBurst(pos.x, pos.y - 10, 8, '#ffd670', 55);
+      effects.spawnBurst(pos.x, pos.y - 10, 8, w.barriers[i].shutterCycle ? '#68e2ff' : '#ffd670', 55);
     }
   }
 
   for (let i = 0; i < w.receptors.length; i++) {
     if (w.receptors[i].powered && !before.receptors[i]) {
       audio.playReceptor();
-      effects.triggerFlash('#ffd670', 0.22);
+      effects.triggerFlash(w.theme === 'astral' ? '#5ae8ff' : '#ffd670', 0.22);
       effects.triggerShake(5, 0.1);
       const pos = tileToScreen(w.receptors[i].gx + 0.5, w.receptors[i].gy + 0.5, origin);
-      effects.spawnBurst(pos.x, pos.y - 16, 12, '#ffd670', 65);
+      effects.spawnBurst(pos.x, pos.y - 16, 12, w.theme === 'astral' ? '#5ae8ff' : '#ffd670', 65);
     }
   }
 
   if (w.gate && w.gate.open && !before.gateOpen) {
-    audio.playGateOpen();
+    if (w.theme === 'astral') {
+      audio.playAstralEngine();
+    } else {
+      audio.playGateOpen();
+    }
     effects.triggerFlash('#ffd670', 0.3);
     effects.triggerShake(7, 0.1);
     effects.triggerHitStop(0.05);
@@ -292,9 +316,23 @@ export function stepSimulation(dt) {
     const moveDir = input.getLogicalMoveVector();
     stepPhysics(world, moveDir, simDt);
     const trapHit = stepHazards(world, simDt);
+    stepCelestialShutters(world, simDt);
+    const starfall = stepStarfallZones(world, simDt);
     updateMechanisms(world);
 
-    emitStateFeedback(before, world, trapHit, interaction);
+    if (starfall.newlyWarned.length > 0) {
+      audio.playStarfallWarning();
+    }
+    if (starfall.newlyActive.length > 0) {
+      audio.playStarfallImpact();
+      const origin = computeChamberOrigin(world.cols, world.rows, 36);
+      for (const z of starfall.newlyActive) {
+        const zp = tileToScreen(z.gx + 0.5, z.gy + 0.5, origin);
+        effects.spawnBurst(zp.x, zp.y, 10, '#bfefff', 75);
+      }
+    }
+
+    emitStateFeedback(before, world, trapHit || starfall.hit, interaction);
 
     if (world.timeRemaining !== null && world.timeRemaining <= 0) {
       fsm.setState(GAME_STATE.LOSE);

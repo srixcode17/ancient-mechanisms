@@ -26,3 +26,26 @@
   - At `800x500`: `#game-canvas` rendered at `796.8 × 496.8` with all 4 top-right HUD buttons (`Audio: On (M)`, `Pause (P)`, `Reset Chamber (R)`, `Restart Run`) cleanly positioned inside `x=404.4..784.4`, zero clipping. **PASS**
 - **Chamber I Full Live Playthrough**: Completed via real keyboard inputs (`KeyA`/`KeyW`/`KeyD`/`KeyS`/`KeyE`): pushed block `(4,7)` onto `(2,7)`, rotated Mirror 2 (`135°`) & Mirror 1 (`225°`), pulled lever `(2,3)`, verified `Receptors: 1 / 1 • Gate Open`, walked through Gate `(6,0)` → `"CHAMBER I CLEARED"` → clicked `"Enter Chamber II"`. **PASS**
 - **Chamber II Live Playthrough (Partial / Blocked by Worker Timeout)**: Entered `"Chamber II: Sanctum of Osiris"` with `60s` timer, pulled Lever 1 `(3,8)` (beam fired North to Mirror 1 `(1,2)`), and pushed Block 1 `(5,7)` North onto Plate 1 `(5,6)` (lowering Barrier 1). Subsequent `webview_browser` calls timed out (`30000ms` worker timeout), so completing Mirror 1–3, Lever 2, Block 2, Gate `(7,0)`, and `"VICTORY"` in the live browser remains **PARTIAL / UNVERIFIED IN-BROWSER** (verified in `tests/m3.test.mjs`).
+
+## Milestone 5 — Chamber III: The Astral Observatory (2026-12-23)
+
+- **Branch**: `feature/level-3-astral-observatory` (isolated from `main`; not pushed or deployed).
+- **New files**:
+  - `src/game/celestialShutters.js` (Celestial Shutter cycles & Starfall Zone periodic floor hazards)
+  - `tests/m5.test.mjs` (32 checks + real movement/interaction/timing 60s solvability simulation)
+- **Modified files**: `src/levels/levels.js`, `src/game/raycaster.js`, `src/game/mechanisms.js`, `src/audio/audioManager.js`, `src/render/renderer.js`, `src/ui/screens.js`, `src/main.js`, `tests/m3.test.mjs`.
+- **Verified mechanics**:
+  - `16×12` grid, 60s timer, exact approved coordinates.
+  - Straight East beam (`Emitter (1,5) → Beam Gate (3,5) → R1 (4,5) → S1 (6,5) → R2 (8,5) → S2 (10,5) → R3 (12,5)`).
+  - Independent Celestial Shutters starting on Lever 2 activation (S1: 8s, 0–4 CLOSED / 4–8 OPEN; S2: 10s, 0–6 CLOSED / 6–10 OPEN; first overlap 6–8s).
+  - Starfall Zones (`(7,9)` 8s phase 0, `(9,8)` 10s phase 5): 1.0s warning, 1.5s active, `-5s` penalty, respawn, `1.0s` invulnerability.
+  - Permanent receptor latching; exit gate opens strictly when `R1 && R2 && R3 && Plate2`.
+- **Automated test results** (all exit code `0`):
+  - `node tests/m1.test.mjs` — PASS
+  - `node tests/m2.test.mjs` — PASS
+  - `node tests/m3.test.mjs` — PASS
+  - `node tests/m3_audit.test.mjs` — PASS
+  - `node tests/m4.test.mjs` — PASS
+  - `node tests/push-control.test.mjs` — PASS
+  - `node tests/m5.test.mjs` — PASS (`elapsed=16.9s`, `time_remaining=43.1s`)
+- **Browser verification**: Not executed automatically in this session (Chrome remote debugging `DevToolsActivePort` unavailable); manual desktop playthrough pending before merge.

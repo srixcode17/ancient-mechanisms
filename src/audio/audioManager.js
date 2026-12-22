@@ -213,4 +213,39 @@ export class AudioManager {
     this._playTone({ bus: 'ui', type: 'triangle', freq: 260, endFreq: 130, duration: 0.35, gain: 0.24 });
     this._playTone({ bus: 'ui', type: 'triangle', freq: 196, endFreq: 98, duration: 0.45, gain: 0.22, delay: 0.18 });
   }
+
+  playShutter(open) {
+    const j = this._nextJitter();
+    this._playTone({
+      type: 'sine',
+      freq: (open ? 320 : 480) * j,
+      endFreq: open ? 620 : 210,
+      duration: 0.22,
+      gain: 0.16,
+    });
+    this._playTone({
+      type: 'triangle',
+      freq: (open ? 180 : 240) * j,
+      endFreq: open ? 260 : 120,
+      duration: 0.18,
+      gain: 0.12,
+      delay: 0.03,
+    });
+  }
+
+  playStarfallWarning() {
+    this._playTone({ type: 'sine', freq: 720, endFreq: 920, duration: 0.16, gain: 0.09 });
+  }
+
+  playStarfallImpact() {
+    this._playTone({ type: 'sawtooth', freq: 260, endFreq: 58, duration: 0.28, gain: 0.26 });
+    this._playTone({ type: 'sine', freq: 1120, endFreq: 320, duration: 0.22, gain: 0.14 });
+  }
+
+  playAstralEngine() {
+    const chord = [440, 554.37, 659.25, 880];
+    chord.forEach((f, i) => {
+      this._playTone({ type: 'sine', freq: f, duration: 0.42, gain: 0.16, delay: i * 0.07 });
+    });
+  }
 }

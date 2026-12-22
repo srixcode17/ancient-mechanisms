@@ -61,8 +61,8 @@ export class TombRenderer {
     const origin = computeChamberOrigin(world.cols, world.rows, WALL_HEIGHT);
     const shake = effects ? effects.getShakeOffset() : { x: 0, y: 0 };
 
-    // 1. Deep tomb background + warm central torchlight vignette
-    this._drawBackground(ctx);
+    // 1. Deep tomb / astral background
+    this._drawBackground(ctx, world.theme);
 
     ctx.save();
     if (shake.x !== 0 || shake.y !== 0) {
@@ -82,6 +82,9 @@ export class TombRenderer {
       if (barrier.open) {
         this._drawBarrierFloorSlot(ctx, barrier, origin);
       }
+    }
+    for (const zone of world.starfallZones || []) {
+      this._drawStarfallZone(ctx, zone, origin);
     }
 
     // 4. Painter's-algorithm depth-sorted 3D objects
@@ -202,7 +205,27 @@ export class TombRenderer {
     }
   }
 
-  _drawBackground(ctx) {
+  _drawBackground(ctx, theme = 'solar') {
+    if (theme === 'astral') {
+      ctx.fillStyle = '#070d1c';
+      ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+
+      const grad = ctx.createRadialGradient(
+        LOGICAL_WIDTH * 0.5,
+        LOGICAL_HEIGHT * 0.45,
+        40,
+        LOGICAL_WIDTH * 0.5,
+        LOGICAL_HEIGHT * 0.5,
+        560
+      );
+      grad.addColorStop(0, 'rgba(30, 68, 128, 0.34)');
+      grad.addColorStop(0.6, 'rgba(14, 28, 58, 0.22)');
+      grad.addColorStop(1, 'rgba(4, 7, 16, 0.92)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
+      return;
+    }
+
     ctx.fillStyle = '#0e0a07';
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
@@ -234,7 +257,9 @@ export class TombRenderer {
         const bottom = { x: top.x, y: top.y + TILE_H };
         const left = { x: top.x - hw, y: top.y + hh };
 
-        const shade = SANDSTONE_SHADES[(tx * 7 + ty * 13) % SANDSTONE_SHADES.length];
+        const astralShades = ['#1c273d', '#172135', '#212e47'];
+        const palette = world.theme === 'astral' ? astralShades : SANDSTONE_SHADES;
+        const shade = palette[(tx * 7 + ty * 13) % palette.length];
         ctx.beginPath();
         ctx.moveTo(top.x, top.y);
         ctx.lineTo(right.x, right.y);
@@ -390,19 +415,70 @@ export class TombRenderer {
     ctx.restore();
   }
 
+  _drawStarfallZone(ctx, zone, origin) {
+    const center = tileToScreen(zone.gx + 0.5, zone.gy + 0.5, origin);
+    const hw = TILE_W * 0.42;
+    const hh = TILE_H * 0.42;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(center.x, center.y - hh);
+    ctx.lineTo(center.x + hw, center.y);
+    ctx.lineTo(center.x, center.y + hh);
+    ctx.lineTo(center.x - hw, center.y);
+    ctx.closePath();
+
+    if (zone.state === 'warning') {
+      const pulse = 0.5 + 0.5 * Math.sin(this.elapsed * 18);
+      ctx.fillStyle = `rgba(90, 195, 255, ${0.24 + pulse * 0.24})`;
+      ctx.fill();
+      ctx.strokeStyle = `rgba(170, 232, 255, ${0.6 + pulse * 0.35})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (zone.state === 'active') {
+      ctx.fillStyle = 'rgba(215, 245, 255, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // White-blue vertical impact beam
+      const grad = ctx.createLinearGradient(center.x, center.y - 140, center.x, center.y + 8);
+      grad.addColorStop(0, 'rgba(130, 215, 255, 0)');
+      grad.addColorStop(0.75, 'rgba(175, 235, 255, 0.48)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.88)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(center.x - 16, center.y - 140, 32, 146);
+    } else {
+      ctx.strokeStyle = 'rgba(90, 165, 225, 0.28)';
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   _drawAnimatedBarrier(ctx, barrier, origin, height) {
     const center = tileToScreen(barrier.gx + 0.5, barrier.gy + 0.5, origin);
-    const verts = this._drawIsoPrism(ctx, center.x, center.y, 0.42, height, {
-      top: '#9c7848',
-      left: '#6e512e',
-      right: '#4f391f',
-      edge: 'rgba(20, 14, 8, 0.85)',
-      highlight: 'rgba(228, 184, 92, 0.45)',
-    });
+    const isShutter = Boolean(barrier.shutterCycle);
+    const verts = this._drawIsoPrism(ctx, center.x, center.y, 0.42, height, isShutter
+      ? {
+          top: '#2d6399',
+          left: '#1c426b',
+          right: '#122b47',
+          edge: 'rgba(120, 210, 255, 0.65)',
+          highlight: 'rgba(140, 230, 255, 0.65)',
+        }
+      : {
+          top: '#9c7848',
+          left: '#6e512e',
+          right: '#4f391f',
+          edge: 'rgba(20, 14, 8, 0.85)',
+          highlight: 'rgba(228, 184, 92, 0.45)',
+        });
 
     if (height > 10) {
       const midY = (verts.tBottom.y + verts.bBottom.y) * 0.5;
-      ctx.fillStyle = 'rgba(77, 226, 209, 0.75)';
+      ctx.fillStyle = isShutter ? 'rgba(104, 226, 255, 0.88)' : 'rgba(77, 226, 209, 0.75)';
       ctx.fillRect(verts.tBottom.x - 3, midY - 4, 6, Math.min(10, height * 0.35));
     }
   }

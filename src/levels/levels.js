@@ -2,6 +2,7 @@
  * Level definitions and logical tile constants for Ancient Mechanisms.
  * Level 1: Hall of the Rising Sun (12x10, infinite timer)
  * Level 2: Sanctum of Osiris (14x10, 60s countdown, 2 patrolling sarcophagi)
+ * Level 3: The Astral Observatory (16x12, 60s countdown, Celestial Shutters & Starfall Zones)
  */
 
 import { updateMechanisms } from '../game/mechanisms.js';
@@ -137,6 +138,88 @@ export const LEVELS = [
       { sourceType: 'receptor', sourceId: 'receptor-2', points: [[9, 7], [7, 7], [7, 0]] },
     ],
   },
+  {
+    id: 3,
+    name: 'The Astral Observatory',
+    subtitle: 'Chamber III — Celestial Alignment',
+    theme: 'astral',
+    cols: 16,
+    rows: 12,
+    timeLimit: 60,
+    grid: [
+      [1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+    ],
+    playerSpawn: { x: 8.5, y: 10.5 },
+    gate: { gx: 8, gy: 0 },
+    exitRequiresPlateIds: ['plate-2'],
+    emitters: [
+      { id: 'emitter-1', gx: 1, gy: 5, angle: 0, shuttered: true, linkedLeverId: 'lever-1' },
+    ],
+    levers: [
+      { id: 'lever-1', gx: 3, gy: 10, active: false },
+      { id: 'lever-2', gx: 12, gy: 10, active: false },
+    ],
+    plates: [
+      { id: 'plate-1', gx: 4, gy: 9, active: false },
+      { id: 'plate-2', gx: 11, gy: 8, active: false },
+    ],
+    pushBlocks: [
+      { id: 'block-1', gx: 5, gy: 9 },
+      { id: 'block-2', gx: 12, gy: 8 },
+    ],
+    barriers: [
+      { id: 'barrier-1', gx: 3, gy: 5, open: false, linkedPlateId: 'plate-1' },
+      {
+        id: 'shutter-1',
+        gx: 6,
+        gy: 5,
+        open: false,
+        linkedShutterLeverId: 'lever-2',
+        shutterCycle: { period: 8, closedDuration: 4 },
+        phase: 0,
+      },
+      {
+        id: 'shutter-2',
+        gx: 10,
+        gy: 5,
+        open: false,
+        linkedShutterLeverId: 'lever-2',
+        shutterCycle: { period: 10, closedDuration: 6 },
+        phase: 0,
+      },
+    ],
+    mirrors: [],
+    receptors: [
+      { id: 'receptor-1', gx: 4, gy: 5, powered: false, latched: false, latch: true, passThrough: true, required: true },
+      { id: 'receptor-2', gx: 8, gy: 5, powered: false, latched: false, latch: true, passThrough: true, required: true },
+      { id: 'receptor-3', gx: 12, gy: 5, powered: false, latched: false, latch: true, passThrough: false, required: true },
+    ],
+    traps: [],
+    starfallZones: [
+      { id: 'starfall-1', gx: 7, gy: 9, period: 8, initialPhase: 0, phase: 0, state: 'warning' },
+      { id: 'starfall-2', gx: 9, gy: 8, period: 10, initialPhase: 5, phase: 5, state: 'recovery' },
+    ],
+    conduits: [
+      { sourceType: 'lever', sourceId: 'lever-1', points: [[3, 10], [1, 10], [1, 5]] },
+      { sourceType: 'plate', sourceId: 'plate-1', points: [[4, 9], [3, 9], [3, 5]] },
+      { sourceType: 'lever', sourceId: 'lever-2', points: [[12, 10], [10, 10], [10, 5]] },
+      { sourceType: 'plate', sourceId: 'plate-2', points: [[11, 8], [11, 2], [8, 2], [8, 0]] },
+      { sourceType: 'receptor', sourceId: 'receptor-1', points: [[4, 5], [4, 2], [8, 2], [8, 0]] },
+      { sourceType: 'receptor', sourceId: 'receptor-2', points: [[8, 5], [8, 0]] },
+      { sourceType: 'receptor', sourceId: 'receptor-3', points: [[12, 5], [12, 2], [8, 2], [8, 0]] },
+    ],
+  },
 ];
 
 export function createChamberState(levelIndex = 0) {
@@ -145,12 +228,16 @@ export function createChamberState(levelIndex = 0) {
     levelId: def.id,
     name: def.name,
     subtitle: def.subtitle,
+    theme: def.theme || 'solar',
     cols: def.cols,
     rows: def.rows,
     timeLimit: def.timeLimit,
     timeRemaining: def.timeLimit,
     playerSpawn: { x: def.playerSpawn.x, y: def.playerSpawn.y },
     grid: def.grid.map((row) => [...row]),
+    exitRequiresPlateIds: def.exitRequiresPlateIds ? [...def.exitRequiresPlateIds] : [],
+    shuttersActive: false,
+    shutterElapsed: 0,
     player: {
       x: def.playerSpawn.x,
       y: def.playerSpawn.y,
@@ -172,9 +259,13 @@ export function createChamberState(levelIndex = 0) {
     emitters: (def.emitters || []).map((e) => ({ ...e })),
     levers: (def.levers || []).map((l) => ({ ...l })),
     plates: (def.plates || []).map((p) => ({ ...p })),
-    barriers: (def.barriers || []).map((b) => ({ ...b })),
+    barriers: (def.barriers || []).map((b) => ({
+      ...b,
+      shutterCycle: b.shutterCycle ? { ...b.shutterCycle } : null,
+    })),
     mirrors: (def.mirrors || []).map((m) => ({ ...m })),
     receptors: (def.receptors || []).map((r) => ({ ...r })),
+    starfallZones: (def.starfallZones || []).map((z) => ({ ...z })),
     traps: (def.traps || []).map((t) => ({
       ...t,
       x: t.start.x,

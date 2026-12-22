@@ -89,7 +89,7 @@ export function castSolarBeams(world) {
   const segments = [];
 
   for (const r of world.receptors || []) {
-    r.powered = false;
+    r.powered = r.latch && r.latched ? true : false;
   }
 
   const maxStepsPerRay = world.cols + world.rows + 4;
@@ -147,6 +147,9 @@ export function castSolarBeams(world) {
         );
         if (receptor) {
           receptor.powered = true;
+          if (receptor.latch) {
+            receptor.latched = true;
+          }
           if (!receptor.passThrough) {
             break;
           }
